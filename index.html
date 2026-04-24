@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fractions Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100vh; background: #FAFBFC; font-family: 'Nunito', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+ 
+@keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes starPop { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+ 
+.app { max-width: 520px; margin: 0 auto; min-height: 100vh; }
+ 
+.menu-header { text-align: center; padding: 36px 20px 20px; position: relative; overflow: hidden; }
+.menu-header::after { content: ''; position: absolute; top: -60px; right: -40px; width: 160px; height: 160px; border-radius: 50%; background: linear-gradient(135deg, #2A9D8F22, #E76F5122); }
+.menu-title { font-size: 32px; font-weight: 900; color: #1B2A4A; letter-spacing: -0.5px; }
+.menu-title span { color: #2A9D8F; }
+.menu-sub { font-size: 15px; color: #888; font-weight: 500; margin-top: 6px; }
+.total-badge { display: inline-block; background: linear-gradient(135deg, #FFD700, #FFA000); color: white; border-radius: 20px; padding: 6px 16px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+ 
+.topics { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 20px; }
+.topic-card {
+  display: flex; align-items: center; gap: 14px; padding: 16px;
+  border: none; border-radius: 14px; cursor: pointer; text-align: left;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06); font-family: inherit;
+  transition: all 0.2s ease; animation: slideUp 0.4s ease both;
+}
+.topic-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.topic-emoji { font-size: 28px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #f8f8f8; flex-shrink: 0; }
+.topic-info { flex: 1; }
+.topic-name { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+.topic-meta { font-size: 12px; color: #aaa; font-weight: 600; }
+.menu-tip { text-align: center; padding: 12px 20px 30px; font-size: 13px; color: #bbb; }
+ 
+.quiz-bar { display: flex; align-items: center; padding: 14px 16px; color: white; gap: 10px; }
+.back-btn { background: rgba(255,255,255,0.2); border: none; color: white; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0; font-family: inherit; }
+.back-btn:hover { background: rgba(255,255,255,0.3); }
+.quiz-info { flex: 1; }
+.quiz-label { font-size: 14px; font-weight: 800; }
+.quiz-counter { font-size: 11px; opacity: 0.85; font-weight: 600; }
+.streak-pill { background: rgba(255,255,255,0.25); border-radius: 12px; padding: 4px 10px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+ 
+.progress-dots { display: flex; justify-content: center; gap: 8px; padding: 16px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; transition: all 0.3s ease; }
+ 
+.q-card {
+  margin: 0 16px; padding: 24px 20px; background: white; border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07); transition: all 0.4s ease;
+}
+.q-card.entering { opacity: 0; transform: translateY(20px); }
+.q-text { font-size: 18px; font-weight: 700; color: #1B2A4A; line-height: 1.5; margin-bottom: 20px; text-align: center; }
+.q-line { margin-bottom: 6px; }
+ 
+.input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.answer-input {
+  flex: 1; padding: 14px 16px; font-size: 18px; font-weight: 700;
+  border: 3px solid #ddd; border-radius: 12px; outline: none;
+  font-family: inherit; text-align: center; transition: all 0.2s;
+}
+.answer-input:focus { box-shadow: 0 0 0 3px rgba(42,157,143,0.15); }
+.check-btn {
+  padding: 14px 20px; font-size: 15px; font-weight: 800; color: white;
+  border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
+  flex-shrink: 0; transition: opacity 0.2s;
+}
+.check-btn:disabled { background: #ccc !important; cursor: not-allowed; }
+.check-btn:hover:not(:disabled) { opacity: 0.9; }
+ 
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.choice-btn {
+  display: flex; align-items: center; gap: 10px; padding: 14px;
+  background: white; border: 2px solid #e0e0e0; border-radius: 12px;
+  font-size: 15px; font-weight: 700; color: #333; cursor: pointer;
+  text-align: left; font-family: inherit; transition: all 0.15s ease;
+}
+.choice-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+.choice-btn:active { transform: scale(0.97); }
+.choice-letter {
+  width: 28px; height: 28px; border-radius: 8px; display: flex;
+  align-items: center; justify-content: center; font-size: 13px;
+  font-weight: 800; flex-shrink: 0;
+}
+ 
+.hint-toggle {
+  display: block; width: 100%; background: none; border: none; color: #999;
+  font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 0 4px; font-family: inherit;
+}
+.hint-toggle:hover { color: #666; }
+.hint-box {
+  background: #FFF8E1; border: 2px dashed #FFD54F; border-radius: 12px;
+  padding: 14px 16px; font-size: 14px; color: #6D4C00; font-weight: 600;
+  margin-top: 8px; line-height: 1.5; animation: fadeIn 0.3s ease;
+}
+ 
+.feedback {
+  margin-top: 16px; border-radius: 14px; padding: 18px;
+  border: 2px solid; animation: popIn 0.3s ease;
+}
+.feedback.correct { background: #E8F8E8; border-color: #4CAF50; }
+.feedback.wrong { background: #FFF3E0; border-color: #FF9800; }
+.fb-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.fb-icon { font-size: 28px; }
+.fb-msg { font-size: 18px; font-weight: 800; }
+.fb-msg.correct { color: #2E7D32; }
+.fb-msg.wrong { color: #E65100; }
+.correct-answer { font-size: 14px; color: #555; margin-bottom: 10px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-radius: 8px; }
+.explain-box { font-size: 14px; color: #444; line-height: 1.7; font-weight: 600; margin-bottom: 14px; padding: 10px 12px; background: rgba(255,255,255,0.7); border-radius: 8px; }
+.next-btn {
+  width: 100%; padding: 14px; border: none; border-radius: 12px; color: white;
+  font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+}
+.next-btn:hover { opacity: 0.9; }
+ 
+.result-card {
+  margin: 40px 16px; padding: 36px 24px; background: white; border-radius: 24px;
+  border: 3px solid; box-shadow: 0 8px 32px rgba(0,0,0,0.08); text-align: center;
+  animation: popIn 0.4s ease;
+}
+.result-emoji { font-size: 56px; margin-bottom: 10px; }
+.result-title { font-size: 22px; font-weight: 900; margin: 0 0 16px; }
+.result-score-big { font-size: 48px; font-weight: 800; }
+.result-score-total { font-size: 24px; color: #999; }
+.stars-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0 16px; }
+.star { font-size: 36px; display: inline-block; }
+.star.earned { animation: starPop 0.4s ease both; }
+.star.empty { opacity: 0.2; }
+.result-msg { font-size: 15px; color: #666; font-weight: 600; line-height: 1.5; margin: 0 0 24px; }
+.result-btns { display: flex; gap: 10px; }
+.r-btn {
+  flex: 1; padding: 14px; border: none; border-radius: 12px; font-size: 14px;
+  font-weight: 800; cursor: pointer; font-family: inherit; transition: all 0.2s;
+}
+.r-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+ 
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div id="menu-screen">
+    <div class="menu-header">
+      <h1 class="menu-title">Fraction<span>s</span> Quest</h1>
+      <p class="menu-sub">Choose a topic to begin your adventure!</p>
+      <div id="total-badge" class="total-badge hidden"></div>
+    </div>
+    <div class="topics" id="topics-list"></div>
+    <div class="menu-tip">💡 Tip: Use the hint button if you get stuck!</div>
+  </div>
+  <div id="quiz-screen" class="hidden">
+    <div class="quiz-bar" id="quiz-bar">
+      <button class="back-btn" id="back-btn">← Back</button>
+      <div class="quiz-info">
+        <div class="quiz-label" id="quiz-label"></div>
+        <div class="quiz-counter" id="quiz-counter"></div>
+      </div>
+      <div class="streak-pill hidden" id="streak-pill"></div>
+    </div>
+    <div class="progress-dots" id="progress-dots"></div>
+    <div class="q-card" id="q-card">
+      <div class="q-text" id="q-text"></div>
+      <div id="answer-area"></div>
+      <button class="hint-toggle" id="hint-toggle">Need a hint? 💡</button>
+      <div class="hint-box hidden" id="hint-box"></div>
+      <div id="feedback-area"></div>
+    </div>
+  </div>
+  <div id="result-screen" class="hidden"></div>
+</div>
+ 
+<script>
+var TOPICS = [
+  { id: "L1", name: "Equivalent Fractions", emoji: "🍕", color: "#2A9D8F", light: "#E8F5F3" },
+  { id: "L2", name: "Amounts as Fractions", emoji: "🎯", color: "#E76F51", light: "#FDF0ED" },
+  { id: "L3", name: "Mixed & Improper", emoji: "🧩", color: "#6A4C93", light: "#F0EBF5" },
+  { id: "L4", name: "FDP Part 1", emoji: "🔄", color: "#1982C4", light: "#E8F1F8" },
+  { id: "L5", name: "FDP Part 2", emoji: "⚡", color: "#FF595E", light: "#FFECEC" },
+  { id: "L10a", name: "Amounts of Fractions", emoji: "💰", color: "#8AC926", light: "#F0F8E3" },
+  { id: "L10b", name: "Fractions of Amounts", emoji: "📐", color: "#D4A017", light: "#FEF9E7" }
+];
+ 
+var QUESTIONS = {
+  L1: [
+    { q: "What is the equivalent fraction?\n1/2 = __/6", type: "input", answer: "3", accepts: ["3"], hint: "Multiply top and bottom by the same number. 2 × ? = 6", explain: "2 × 3 = 6, so 1 × 3 = 3\nThe answer is 3/6 ✓" },
+    { q: "Simplify this fraction:\n4/8", type: "choice", options: ["1/4", "1/2", "2/4", "4/6"], answer: "1/2", hint: "What number divides into both 4 and 8?", explain: "4 ÷ 4 = 1 and 8 ÷ 4 = 2\nSo 4/8 = 1/2 ✓" },
+    { q: "Simplify fully:\n12/18", type: "choice", options: ["6/9", "4/6", "2/3", "3/4"], answer: "2/3", hint: "Find the biggest number that goes into both 12 and 18", explain: "The HCF of 12 and 18 is 6\n12 ÷ 6 = 2 and 18 ÷ 6 = 3\nSo 12/18 = 2/3 ✓" },
+    { q: "A recipe uses 6/15 kg of flour.\nSimplify this fraction.", type: "choice", options: ["3/5", "2/5", "2/3", "1/3"], answer: "2/5", hint: "What number goes into both 6 and 15?", explain: "6 and 15 both divide by 3\n6 ÷ 3 = 2 and 15 ÷ 3 = 5\nSo 6/15 = 2/5 ✓" }
+  ],
+  L2: [
+    { q: "What fraction of 10 is 3?", type: "choice", options: ["3/10", "1/3", "10/3", "7/10"], answer: "3/10", hint: "Part goes on top, total goes on the bottom", explain: "3 out of 10 = 3/10 ✓" },
+    { q: "A class has 20 students.\n8 are boys.\nWhat fraction are boys? (simplify)", type: "choice", options: ["8/20", "2/5", "8/12", "1/4"], answer: "2/5", hint: "Write 8/20 first, then simplify", explain: "8 out of 20 = 8/20\n8 ÷ 4 = 2 and 20 ÷ 4 = 5\nSo 8/20 = 2/5 ✓" },
+    { q: "A pizza has 12 slices.\nRami eats 5.\nWhat fraction is LEFT?", type: "input", answer: "7/12", accepts: ["7/12"], hint: "Find how many slices are left, then write as a fraction of 12", explain: "12 - 5 = 7 slices left\n7 out of 12 = 7/12 ✓" },
+    { q: "A car park has 50 spaces.\n35 are taken.\nWhat fraction are available? (simplify)", type: "choice", options: ["15/50", "3/10", "7/10", "3/5"], answer: "3/10", hint: "Available = 50 - 35 = 15\nWrite 15/50 then simplify", explain: "Available = 50 - 35 = 15\n15/50 divide both by 5\n= 3/10 ✓" }
+  ],
+  L3: [
+    { q: "Convert to an improper fraction:\n1 and 1/2", type: "choice", options: ["2/2", "3/2", "1/2", "2/1"], answer: "3/2", hint: "Multiply the whole number by the denominator, then add the numerator", explain: "1 x 2 = 2, then 2 + 1 = 3\nSo 1 and 1/2 = 3/2 ✓" },
+    { q: "Convert to a mixed number:\n7/3", type: "choice", options: ["2 and 1/3", "3 and 1/2", "1 and 1/3", "2 and 2/3"], answer: "2 and 1/3", hint: "How many times does 3 go into 7? What is left over?", explain: "7 ÷ 3 = 2 remainder 1\nSo 7/3 = 2 and 1/3 ✓" },
+    { q: "Convert to an improper fraction:\n3 and 2/5", type: "input", answer: "17/5", accepts: ["17/5"], hint: "3 x 5 = 15, then add the 2", explain: "3 x 5 = 15, then 15 + 2 = 17\nSo 3 and 2/5 = 17/5 ✓" },
+    { q: "Convert to a mixed number:\n23/4", type: "choice", options: ["5 and 1/2", "4 and 3/4", "5 and 3/4", "6 and 1/4"], answer: "5 and 3/4", hint: "How many times does 4 go into 23?", explain: "23 ÷ 4 = 5 remainder 3\nSo 23/4 = 5 and 3/4 ✓" }
+  ],
+  L4: [
+    { q: "Convert to a decimal:\n1/2", type: "input", answer: "0.5", accepts: ["0.5", ".5"], hint: "Divide the top by the bottom: 1 ÷ 2", explain: "1 ÷ 2 = 0.5 ✓" },
+    { q: "Convert to a fraction:\n0.75", type: "choice", options: ["3/4", "7/5", "1/4", "7/10"], answer: "3/4", hint: "0.75 = 75 out of 100. Now simplify!", explain: "0.75 = 75/100\n75 ÷ 25 = 3 and 100 ÷ 25 = 4\nSo 0.75 = 3/4 ✓" },
+    { q: "Convert to a percentage:\n3/10", type: "choice", options: ["3%", "30%", "33%", "13%"], answer: "30%", hint: "Divide top by bottom, then multiply by 100", explain: "3 ÷ 10 = 0.3\n0.3 x 100 = 30% ✓" },
+    { q: "Write 0.4 as:\na) a fraction (simplest form)\nb) a percentage", type: "choice", options: ["4/10 and 40%", "2/5 and 40%", "2/5 and 4%", "4/5 and 40%"], answer: "2/5 and 40%", hint: "0.4 = 4/10 then simplify.\nAnd 0.4 x 100 = ?", explain: "0.4 = 4/10 = 2/5 (divide by 2)\n0.4 x 100 = 40% ✓" }
+  ],
+  L5: [
+    { q: "Convert to a percentage:\n1/4", type: "input", answer: "25", accepts: ["25", "25%"], hint: "1 ÷ 4 = ? Then multiply by 100", explain: "1 ÷ 4 = 0.25\n0.25 x 100 = 25% ✓" },
+    { q: "Write 30% as a fraction\nin its simplest form", type: "choice", options: ["30/100", "3/10", "1/3", "3/5"], answer: "3/10", hint: "30% = 30/100. Now simplify!", explain: "30/100 divide both by 10\n= 3/10 ✓" },
+    { q: "Convert 2/3 to a decimal.\nRound to 2 decimal places.", type: "choice", options: ["0.66", "0.67", "0.33", "0.23"], answer: "0.67", hint: "2 ÷ 3 = 0.666... Round to 2 d.p.", explain: "2 ÷ 3 = 0.6666...\nRounded to 2 d.p. = 0.67 ✓" },
+    { q: "Put in order (smallest first):\n7/20,   0.38,   33%", type: "choice", options: ["33%, 7/20, 0.38", "7/20, 33%, 0.38", "0.38, 33%, 7/20", "33%, 0.38, 7/20"], answer: "33%, 7/20, 0.38", hint: "Convert everything to decimals!\n7/20 = 0.35 and 33% = 0.33", explain: "7/20 = 0.35\n33% = 0.33\n0.38 = 0.38\nOrder: 0.33, 0.35, 0.38\n= 33%, 7/20, 0.38 ✓" }
+  ],
+  L10a: [
+    { q: "Calculate:\n1/2 of 16", type: "input", answer: "8", accepts: ["8"], hint: "Divide 16 by 2", explain: "16 ÷ 2 = 8 ✓" },
+    { q: "Find:\n1/4 of 36", type: "input", answer: "9", accepts: ["9"], hint: "Divide 36 by 4", explain: "36 ÷ 4 = 9 ✓" },
+    { q: "Calculate:\n2/3 of 18", type: "choice", options: ["6", "9", "12", "15"], answer: "12", hint: "First find 1/3 of 18, then multiply by 2", explain: "1/3 of 18 = 6\nThen 6 x 2 = 12 ✓" },
+    { q: "A class has 32 students.\n3/8 wear glasses.\nHow many wear glasses?", type: "input", answer: "12", accepts: ["12"], hint: "First find 1/8 of 32, then multiply by 3", explain: "1/8 of 32 = 4\nThen 4 x 3 = 12 students ✓" }
+  ],
+  L10b: [
+    { q: "Calculate:\n1/3 of 21", type: "input", answer: "7", accepts: ["7"], hint: "Divide 21 by 3", explain: "21 ÷ 3 = 7 ✓" },
+    { q: "Find:\n3/4 of 48", type: "choice", options: ["12", "24", "36", "16"], answer: "36", hint: "First find 1/4 of 48, then multiply by 3", explain: "1/4 of 48 = 12\nThen 12 x 3 = 36 ✓" },
+    { q: "Calculate:\n4/7 of 56", type: "input", answer: "32", accepts: ["32"], hint: "First find 1/7 of 56, then multiply by 4", explain: "1/7 of 56 = 8\nThen 8 x 4 = 32 ✓" },
+    { q: "Sara has AED 240.\nShe spends 3/8 on a book.\nHow much does she have LEFT?", type: "choice", options: ["AED 90", "AED 150", "AED 120", "AED 180"], answer: "AED 150", hint: "Find 3/8 of 240 first, then subtract from 240", explain: "1/8 of 240 = 30\n3/8 of 240 = 90\n240 - 90 = AED 150 left ✓" }
+  ]
+};
+ 
+var CHEERS = ["Amazing! 🌟","Brilliant! 💪","You got it! 🎉","Superstar! ⭐","Nailed it! 🔥","Perfect! 🏆","Well done! 👏","Smashed it! 💥"];
+var OOPS = ["Nearly there! Keep going 💪","Good try! Let's learn from this 🧠","Don't worry — mistakes help us learn! 📚","So close! You've got the next one 🌟"];
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+ 
+var scores = {};
+var activeTopic = null;
+var qIndex = 0;
+var streak = 0;
+var hintVisible = false;
+ 
+function $(id) { return document.getElementById(id); }
+function show(id) { $(id).classList.remove("hidden"); }
+function hide(id) { $(id).classList.add("hidden"); }
+function setScreen(name) {
+  ["menu-screen","quiz-screen","result-screen"].forEach(function(s) { $(s).classList.add("hidden"); });
+  $(name + "-screen").classList.remove("hidden");
+}
+ 
+function makeRing(current, total, color) {
+  var pct = total > 0 ? (current / total) * 100 : 0;
+  var r = 18, circ = 2 * Math.PI * r, off = circ - (pct / 100) * circ;
+  return '<svg width="44" height="44" viewBox="0 0 44 44">' +
+    '<circle cx="22" cy="22" r="' + r + '" fill="none" stroke="#e8e8e8" stroke-width="4"/>' +
+    '<circle cx="22" cy="22" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="4" ' +
+    'stroke-dasharray="' + circ + '" stroke-dashoffset="' + off + '" stroke-linecap="round" ' +
+    'transform="rotate(-90 22 22)" style="transition:stroke-dashoffset 0.6s ease"/>' +
+    '<text x="22" y="22" text-anchor="middle" dominant-baseline="central" ' +
+    'font-size="11" font-weight="700" fill="' + color + '">' + current + '/' + total + '</text></svg>';
+}
+ 
+function renderMenu() {
+  var list = $("topics-list");
+  list.innerHTML = "";
+  var total = 0;
+  for (var k in scores) total += scores[k];
+  if (total > 0) { $("total-badge").textContent = "🏆 " + total + " correct so far"; show("total-badge"); }
+  else { hide("total-badge"); }
+ 
+  TOPICS.forEach(function(t, i) {
+    var done = scores[t.id] || 0;
+    var qTotal = QUESTIONS[t.id].length;
+    var complete = done === qTotal;
+    var btn = document.createElement("button");
+    btn.className = "topic-card";
+    btn.style.borderLeft = "5px solid " + t.color;
+    btn.style.background = complete ? t.light : "white";
+    btn.style.animationDelay = (i * 0.07) + "s";
+    btn.innerHTML =
+      '<div class="topic-emoji">' + t.emoji + '</div>' +
+      '<div class="topic-info">' +
+        '<div class="topic-name" style="color:' + t.color + '">' + t.name + '</div>' +
+        '<div class="topic-meta">' + (complete ? "✅ Complete!" : qTotal + " questions") + '</div>' +
+      '</div>' +
+      '<div>' + makeRing(done, qTotal, t.color) + '</div>';
+    btn.addEventListener("click", (function(id) { return function() { startTopic(id); }; })(t.id));
+    list.appendChild(btn);
+  });
+}
+ 
+function showMenu() {
+  activeTopic = null;
+  renderMenu();
+  setScreen("menu");
+}
+ 
+function startTopic(id) {
+  activeTopic = id;
+  qIndex = 0;
+  hintVisible = false;
+  renderQuiz();
+  setScreen("quiz");
+}
+ 
+function getTopic() {
+  for (var i = 0; i < TOPICS.length; i++) { if (TOPICS[i].id === activeTopic) return TOPICS[i]; }
+  return null;
+}
+ 
+function renderQuiz() {
+  var t = getTopic();
+  var qs = QUESTIONS[activeTopic];
+  var q = qs[qIndex];
+ 
+  $("quiz-bar").style.background = t.color;
+  $("quiz-label").textContent = t.emoji + " " + t.name;
+  $("quiz-counter").textContent = "Question " + (qIndex + 1) + " of " + qs.length;
+ 
+  if (streak >= 2) { $("streak-pill").textContent = "🔥 " + streak + " streak"; show("streak-pill"); }
+  else { hide("streak-pill"); }
+ 
+  var dots = $("progress-dots");
+  dots.innerHTML = "";
+  for (var i = 0; i < qs.length; i++) {
+    var d = document.createElement("div");
+    d.className = "dot";
+    d.style.background = i < qIndex ? "#4CAF50" : i === qIndex ? t.color : "#ddd";
+    if (i === qIndex) d.style.transform = "scale(1.3)";
+    dots.appendChild(d);
+  }
+ 
+  var card = $("q-card");
+  card.classList.add("entering");
+  setTimeout(function() { card.classList.remove("entering"); }, 50);
+ 
+  var lines = q.q.split("\n");
+  var html = "";
+  for (var j = 0; j < lines.length; j++) {
+    html += '<div class="q-line">' + (lines[j] || "&nbsp;") + '</div>';
+  }
+  $("q-text").innerHTML = html;
+ 
+  var area = $("answer-area");
+  area.innerHTML = "";
+ 
+  if (q.type === "input") {
+    area.innerHTML =
+      '<div class="input-row">' +
+        '<input class="answer-input" id="ans-input" type="text" placeholder="Type your answer..." style="border-color:' + t.color + '44">' +
+        '<button class="check-btn" id="check-btn" style="background:' + t.color + '" disabled>Check ✓</button>' +
+      '</div>';
+    var inp = $("ans-input");
+    var btn = $("check-btn");
+    inp.addEventListener("input", function() { btn.disabled = !inp.value.trim(); });
+    inp.addEventListener("keydown", function(e) { if (e.key === "Enter" && inp.value.trim()) submitAnswer(inp.value); });
+    btn.addEventListener("click", function() { submitAnswer(inp.value); });
+    setTimeout(function() { inp.focus(); }, 120);
+  } else {
+    var grid = document.createElement("div");
+    grid.className = "choices";
+    q.options.forEach(function(opt, idx) {
+      var b = document.createElement("button");
+      b.className = "choice-btn";
+      b.style.borderColor = t.color + "33";
+      b.innerHTML = '<span class="choice-letter" style="background:' + t.color + '20;color:' + t.color + '">' + String.fromCharCode(65 + idx) + '</span>' + opt;
+      b.addEventListener("click", (function(o) { return function() { submitAnswer(o); }; })(opt));
+      grid.appendChild(b);
+    });
+    area.appendChild(grid);
+  }
+ 
+  hintVisible = false;
+  $("hint-toggle").textContent = "Need a hint? 💡";
+  $("hint-toggle").style.display = "block";
+  $("hint-box").textContent = "💡 " + q.hint;
+  hide("hint-box");
+ 
+  $("feedback-area").innerHTML = "";
+}
+ 
+$("hint-toggle").addEventListener("click", function() {
+  hintVisible = !hintVisible;
+  if (hintVisible) { show("hint-box"); $("hint-toggle").textContent = "Hide hint 🙈"; }
+  else { hide("hint-box"); $("hint-toggle").textContent = "Need a hint? 💡"; }
+});
+ 
+$("back-btn").addEventListener("click", function() { showMenu(); });
+ 
+function submitAnswer(ans) {
+  var t = getTopic();
+  var q = QUESTIONS[activeTopic][qIndex];
+  var given = ans.toString().trim().toLowerCase().replace(/\s+/g, "");
+  var correct = q.answer.toLowerCase().replace(/\s+/g, "");
+  var acceptList = (q.accepts || [correct]).map(function(a) { return a.toLowerCase().replace(/\s+/g, ""); });
+  var isCorrect = acceptList.indexOf(given) !== -1 || given === correct;
+ 
+  $("answer-area").innerHTML = "";
+  $("hint-toggle").style.display = "none";
+  hide("hint-box");
+ 
+  if (isCorrect) {
+    streak++;
+    scores[activeTopic] = (scores[activeTopic] || 0) + 1;
+    if (streak >= 2) { $("streak-pill").textContent = "🔥 " + streak + " streak"; show("streak-pill"); }
+  } else {
+    streak = 0;
+    hide("streak-pill");
+  }
+ 
+  var isLast = qIndex + 1 >= QUESTIONS[activeTopic].length;
+ 
+  var explainLines = q.explain.split("\n");
+  var explainHtml = "";
+  for (var i = 0; i < explainLines.length; i++) explainHtml += "<div>" + explainLines[i] + "</div>";
+ 
+  var fb = document.createElement("div");
+  fb.className = "feedback " + (isCorrect ? "correct" : "wrong");
+  fb.innerHTML =
+    '<div class="fb-header">' +
+      '<span class="fb-icon">' + (isCorrect ? "✅" : "❌") + '</span>' +
+      '<span class="fb-msg ' + (isCorrect ? "correct" : "wrong") + '">' + (isCorrect ? pick(CHEERS) : pick(OOPS)) + '</span>' +
+    '</div>' +
+    (!isCorrect ? '<div class="correct-answer">The correct answer was: <strong>' + q.answer + '</strong></div>' : '') +
+    '<div class="explain-box">' + explainHtml + '</div>' +
+    '<button class="next-btn" id="next-btn" style="background:' + t.color + '">' +
+      (isLast ? "See Results 🏆" : "Next Question →") +
+    '</button>';
+ 
+  $("feedback-area").appendChild(fb);
+  $("next-btn").addEventListener("click", function() {
+    if (isLast) showResult();
+    else { qIndex++; renderQuiz(); }
+  });
+}
+ 
+function showResult() {
+  var t = getTopic();
+  var total = QUESTIONS[activeTopic].length;
+  var score = scores[activeTopic] || 0;
+  var pct = Math.round((score / total) * 100);
+  var stars = pct === 100 ? 3 : pct >= 50 ? 2 : pct > 0 ? 1 : 0;
+  var msg = pct === 100 ? "Perfect score — you're a fractions champion!" :
+            pct >= 75 ? "Fantastic work! You really know your stuff!" :
+            pct >= 50 ? "Great effort! Try again to get even more!" :
+            "Keep practising — you'll get there! 💪";
+ 
+  var starsHtml = "";
+  for (var i = 0; i < 3; i++) {
+    if (i < stars) starsHtml += '<span class="star earned" style="animation-delay:' + (i * 0.2) + 's">⭐</span>';
+    else starsHtml += '<span class="star empty">⭐</span>';
+  }
+ 
+  $("result-screen").innerHTML =
+    '<div class="result-card" style="border-color:' + t.color + '">' +
+      '<div class="result-emoji">' + (pct === 100 ? "🏆" : pct >= 50 ? "⭐" : "💪") + '</div>' +
+      '<h2 class="result-title" style="color:' + t.color + '">' + t.name + ' Complete!</h2>' +
+      '<div><span class="result-score-big" style="color:' + t.color + '">' + score + '</span><span class="result-score-total"> / ' + total + '</span></div>' +
+      '<div class="stars-row">' + starsHtml + '</div>' +
+      '<p class="result-msg">' + msg + '</p>' +
+      '<div class="result-btns">' +
+        '<button class="r-btn" id="retry-btn" style="background:' + t.color + ';color:white">🔄 Try Again</button>' +
+        '<button class="r-btn" id="home-btn" style="background:#f0f0f0;color:#333">🏠 All Topics</button>' +
+      '</div>' +
+    '</div>';
+ 
+  setScreen("result");
+ 
+  $("retry-btn").addEventListener("click", function() { startTopic(activeTopic); });
+  $("home-btn").addEventListener("click", function() { showMenu(); });
+}
+ 
+renderMenu();
+</script>
+</body>
+</html>
